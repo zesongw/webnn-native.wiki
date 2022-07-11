@@ -61,6 +61,9 @@ const model = await loadTFLiteModel(modelPath, {
 });
 ```
 ## Option 2: Leverage model runner
+>  The tflite_model_runner related code shows how it is built using bazel and emsdk.
+
+For more information of the emsdk, please take a look of [emsdk](https://github.com/emscripten-core/emsdk/tree/main/bazel)
 ### Install dependencies
 1. Install [bazel-3.7.2](https://docs.bazel.build/versions/main/install.html)  
 2. In the `demo` folder run command 
@@ -82,14 +85,14 @@ Run command
  ```
 yarn start
 ```  
-The delegate uses [`webnn-polyfill`](https://github.com/webmachinelearning/webnn-polyfill) mechanisms, so it copies all files from `webnn-polyfill` and `src`. Then, it starts a http-server, serving `dist/`. You can view the sample in browser by visiting the given host like ```http://127.0.0.1:8080```.  
+The delegate uses [`webnn-polyfill`](https://github.com/webmachinelearning/webnn-polyfill) mechanisms, so it copies all files from `src` and the entire folder of `webnn-polyfill`. Then, it starts a http-server, serving `dist/`. You can view the sample in browser by visiting the given host like ```http://127.0.0.1:8080```.  
 The EMSCRIPTEN_BINDINGS of has three fileds:
 1. field("numThreads",
-          &tfweb::generic::TFLiteWebModelRunnerOptions::num_threads) This field is inferred from `navigatoror.hardwareConcurrency`
+          &tfweb::generic::TFLiteWebModelRunnerOptions::num_threads). This field is inferred from `navigatoror.hardwareConcurrency`
 2. field("enableWebNNDelegate",
-          &tfweb::generic::TFLiteWebModelRunnerOptions::enable_webnn_delegate) This field can decide weather to use the webnn delegate.
+          &tfweb::generic::TFLiteWebModelRunnerOptions::enable_webnn_delegate). This field can decide weather to use the webnn delegate.
 3. field("webNNDevicePreference",
-          &tfweb::generic::TFLiteWebModelRunnerOptions::webnn_device_preference) This field can be set to "default", "gpu" and "cpu".
+          &tfweb::generic::TFLiteWebModelRunnerOptions::webnn_device_preference). This field can be set to "default", "gpu" and "cpu".
   
 When creating the modelRunner, these options can be passed to plug in the delegate.
 ### Start with electron environment
@@ -98,4 +101,6 @@ Run command
 yarn run electron
 ```
 This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder.  
-You can also Run ```yarn run electron-packager``` to build an electron.js app of this demo. 
+You can also run ```yarn run electron-packager``` to build an electron.js app of this demo. Demo in electron.js could use [WebNN-native node.js binding](https://github.com/webmachinelearning/webnn-native/tree/main/node) for more details.
+### Usage
+See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) file for details about how things are used from the JS side.
